@@ -1,0 +1,23 @@
+name: Phase 3 Plumbing Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  plumbing-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pytest
+        run: python -m pip install --upgrade pytest
+      - name: Run 21 deterministic Layer A plumbing tests
+        run: PYTHONPATH=. python -m pytest -q tests/test_crux_recall_oracle.py
+      - name: Verify SHA-256 plumbing manifest matches tracked files
+        run: |
+          python crux_recall_oracle.py --emit-manifest --out /tmp/ci_manifest.sha256.json
+          diff -u plumbing_manifest.sha256.json /tmp/ci_manifest.sha256.json

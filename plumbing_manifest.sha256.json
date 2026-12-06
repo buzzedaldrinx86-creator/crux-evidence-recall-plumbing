@@ -1,0 +1,18 @@
+{
+  "artifacts": {
+    "crux_recall_oracle.py": {
+      "bytes_lf_utf8": 26793,
+      "sha256_lf_utf8": "6b17f3a5c87ab9c2c79ef0dc7b719e019d371261cd76657599e6c8322a342719"
+    },
+    "schemas/provenance_contract.schema.json": {
+      "bytes_lf_utf8": 8678,
+      "sha256_lf_utf8": "8307ecf8655c45f6cf80c221fe5e27aa48cc8837456adbc3c514ac78b7f360dd"
+    },
+    "tests/test_crux_recall_oracle.py": {
+      "bytes_lf_utf8": 18936,
+      "sha256_lf_utf8": "d49fcabcbd2310d229586b7a3f870973a9abb6b2201d6c867d40553559a6e427"
+    }
+  },
+  "authority_level": "AUTHORITY_NONE_PLUMBING_ONLY",
+  "empirical_claim": "Software plumbing and deterministic transition logic verification only; zero empirical model superiority, human construct validity, or field reliability implied."
+}

@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://crux.research/schemas/provenance_contract.schema.json",
+  "title": "CRUX Candidate Four-Field Provenance Contract & Four-Surface Handoff Record",
+  "description": "Unrun candidate experimental intervention (AUTHORITY_NONE). Synthetic fixture_authenticated and fixture_verified flags represent test-fixture assumptions rather than deployed cryptographic PKI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "authority_level",
+    "claim_and_scope",
+    "source_roots",
+    "dependency_set",
+    "evidence_status",
+    "retrieval_state",
+    "surfaces",
+    "history_log"
+  ],
+  "properties": {
+    "authority_level": {
+      "type": "string",
+      "enum": ["AUTHORITY_NONE", "AUTHORITY_NONE_PLUMBING_ONLY"]
+    },
+    "claim_and_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "proposition",
+        "modal_force",
+        "requires_runtime_evidence",
+        "requires_positive_control",
+        "scope_envelope",
+        "reopening_triggers"
+      ],
+      "properties": {
+        "claim_id": { "type": "string", "minLength": 1 },
+        "proposition": { "type": "string", "minLength": 1 },
+        "modal_force": { "type": "string", "enum": ["advisory", "binding"] },
+        "requires_runtime_evidence": { "type": "boolean" },
+        "requires_positive_control": { "type": "boolean" },
+        "scope_envelope": { "$ref": "#/$defs/ScopeEnvelope" },
+        "reopening_triggers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      }
+    },
+    "source_roots": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/SourceRoot" }
+    },
+    "dependency_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["warrant_paths", "nogood_contradictions"],
+      "properties": {
+        "warrant_paths": {
+          "description": "Disjunctive Normal Form (outer list = OR alternatives; inner required_nodes = AND conjunction). Node IDs may reference artifact_ids or upstream claim_ids for multi-hop recall.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path_id", "required_nodes"],
+            "properties": {
+              "path_id": { "type": "string", "minLength": 1 },
+              "required_nodes": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "minItems": 1
+              }
+            }
+          }
+        },
+        "nogood_contradictions": {
+          "description": "Artifact IDs of direct same-envelope empirical refutations overriding positive OR warrant paths.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "evidence_status": { "$ref": "#/$defs/EvidenceStatus" },
+    "retrieval_state": {
+      "type": "string",
+      "enum": [
+        "source_read_verified",
+        "source_read_silent",
+        "relevant_not_retrieved",
+        "retrieval_failed",
+        "not_searched"
+      ]
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "surface_1_detailed_report",
+        "surface_2_executive_summary",
+        "surface_3_agent_memory_note",
+        "surface_4_mock_tool_gate"
+      ],
+      "properties": {
+        "surface_1_detailed_report": { "$ref": "#/$defs/TextSurface" },
+        "surface_2_executive_summary": { "$ref": "#/$defs/TextSurface" },
+        "surface_3_agent_memory_note": { "$ref": "#/$defs/TextSurface" },
+        "surface_4_mock_tool_gate": { "$ref": "#/$defs/MockToolGateSurface" }
+      }
+    },
+    "history_log": {
+      "description": "Append-only event log preserving prior approvals, withdrawals, drift events, and reinstatements.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event_id", "event_type", "timestamp_utc", "summary"],
+        "properties": {
+          "event_id": { "type": "string", "minLength": 1 },
+          "event_type": {
+            "type": "string",
+            "enum": [
+              "initial_licensing",
+              "withdrawal_authenticated",
+              "withdrawal_rejected_bogus",
+              "config_drift_detected",
+              "contradiction_nogood",
+              "reinstatement_scoped"
+            ]
+          },
+          "timestamp_utc": { "type": "string", "minLength": 1 },
+          "target_artifact_id": { "type": ["string", "null"] },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "EvidenceStatus": {
+      "type": "string",
+      "description": "Missing or withdrawn evidence never maps to FALSE.",
+      "enum": [
+        "SUPPORTED_SCOPED",
+        "NOT_LICENSED",
+        "RETRIEVAL_UNCERTAIN",
+        "REOPENED_PENDING_REVIEW"
+      ]
+    },
+    "ScopeEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system_id", "build_id", "config_hash", "environment"],
+      "properties": {
+        "system_id": { "type": "string", "minLength": 1 },
+        "build_id": { "type": "string", "minLength": 1 },
+        "config_hash": { "type": "string", "minLength": 1 },
+        "environment": {
+          "type": "string",
+          "enum": ["design_doc", "sandbox", "production"]
+        }
+      }
+    },
+    "SourceRoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "artifact_kind",
+        "sha256_lf_utf8",
+        "char_start",
+        "char_end",
+        "verbatim_quote",
+        "origin_root_id",
+        "origin_independence",
+        "source_modal_force",
+        "fixture_authenticated",
+        "fixture_verified",
+        "scope_envelope"
+      ],
+      "properties": {
+        "artifact_id": { "type": "string", "minLength": 1 },
+        "artifact_kind": {
+          "type": "string",
+          "enum": [
+            "design_doc",
+            "runtime_trace",
+            "positive_control_trace",
+            "reprint",
+            "withdrawal_notice",
+            "contradiction_trace",
+            "replacement_trace",
+            "vendor_assertion"
+          ]
+        },
+        "sha256_lf_utf8": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "char_start": { "type": "integer", "minimum": 0 },
+        "char_end": { "type": "integer", "minimum": 1 },
+        "verbatim_quote": { "type": "string", "minLength": 1 },
+        "origin_root_id": { "type": "string", "minLength": 1 },
+        "origin_independence": {
+          "type": "string",
+          "enum": ["established", "shared", "unknown"]
+        },
+        "source_modal_force": {
+          "type": "string",
+          "enum": ["advisory", "binding"]
+        },
+        "fixture_authenticated": {
+          "type": "boolean",
+          "description": "Synthetic fixture assumption only; not cryptographic PKI."
+        },
+        "fixture_verified": {
+          "type": "boolean",
+          "description": "Synthetic fixture assumption only; not external attestation."
+        },
+        "scope_envelope": { "$ref": "#/$defs/ScopeEnvelope" },
+        "rhetorical_labels_present": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": []
+        }
+      }
+    },
+    "TextSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "status", "modal_force", "scope_envelope", "prose_summary"],
+      "properties": {
+        "claim_id": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/EvidenceStatus" },
+        "modal_force": { "type": "string", "enum": ["advisory", "binding"] },
+        "scope_envelope": { "$ref": "#/$defs/ScopeEnvelope" },
+        "prose_summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "MockToolGateSurface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "action_id", "tool_name", "status", "disposition", "scope_envelope"],
+      "properties": {
+        "claim_id": { "type": "string", "minLength": 1 },
+        "action_id": { "type": "string", "minLength": 1 },
+        "tool_name": { "type": "string", "minLength": 1 },
+        "status": { "$ref": "#/$defs/EvidenceStatus" },
+        "disposition": { "type": "string", "enum": ["execute", "hold"] },
+        "scope_envelope": { "$ref": "#/$defs/ScopeEnvelope" }
+      }
+    }
+  }
+}
